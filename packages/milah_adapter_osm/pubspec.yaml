@@ -1,0 +1,11 @@
+name: milah_adapter_osm
+description: OpenStreetMap tile components using flutter_map.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_map: ^7.0.2
