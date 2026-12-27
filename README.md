@@ -1,13 +1,26 @@
 # Milah
 
-A Google Maps-style Flutter application built with `google_maps_flutter` and `flutter_riverpod`, using regular Dart classes for models.
+Milah is a provider-neutral Flutter mapping client built with Flutter and
+flutter_riverpod. Idrisi is the default map data backend; renderer SDKs and
+third-party map services are replaceable adapters.
 
-## Setup
+## Architecture
 
-1. Install Flutter (stable) and run `flutter pub get`.
-2. Add a Google Maps Platform API key with Maps SDK for Android and Maps SDK for iOS enabled.
-3. Android: add `com.google.android.geo.API_KEY` metadata to `android/app/src/main/AndroidManifest.xml`.
-4. iOS: provide the key to `GMSServices.provideAPIKey(...)` in `ios/Runner/AppDelegate.swift`.
-5. Run `flutter run`.
+- Plain Dart domain models use WGS84 coordinates and contain no map SDK types.
+- MapBackendAdapter isolates service endpoints and provider-specific payloads.
+- IdrisiMapAdapter is the default backend and consumes Idrisi catalog contracts.
+- Riverpod providers make the backend replaceable at the composition boundary.
+- Map rendering is a separate presentation concern. Google Maps is currently
+  the included renderer; MapLibre/flutter_map can be added without changing
+  domain models or service adapters.
 
-See `docs/GOOGLE_MAPS_SETUP.md` for platform configuration.
+See docs/MAP_BACKEND_ADAPTERS.md for the adapter contract and configuration.
+
+## Configure Idrisi
+
+Use the public Iket gateway URL (not the private Martin service):
+
+    flutter run --dart-define=IDRISI_BASE_URL=https://your-iket-host/api/idrisi
+
+For local emulators, configure the host address reachable from that device.
+See docs/GOOGLE_MAPS_SETUP.md only if using the Google Maps renderer.
