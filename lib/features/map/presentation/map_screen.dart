@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:google_maps_flutter/google_maps_flutter.dart';
 
-import '../../../core/geo/geo_point.dart';
 import '../../../models/map_place.dart';
 import '../../../providers/map_provider.dart';
 import '../domain/models/map_dataset.dart';
+import 'renderers/map_renderer_adapter.dart';
+import 'renderers/map_renderer_provider.dart';
 import 'widgets/map_controls.dart';
 import 'widgets/map_datasets_sheet.dart';
 import 'widgets/map_search_bar.dart';
@@ -19,25 +19,10 @@ class MapScreen extends ConsumerStatefulWidget {
 }
 
 class _MapScreenState extends ConsumerState<MapScreen> {
-  GoogleMapController? _mapController;
-  static LatLng _toLatLng(GeoPoint point) => LatLng(point.latitude, point.longitude);
-
-  Set<Marker> _buildMarkers(List<MapPlace> places, MapPlace? selectedPlace) {
-    return places.map((place) => Marker(
-      markerId: MarkerId(place.id),
-      position: _toLatLng(place.position),
-      infoWindow: InfoWindow(title: place.name, snippet: place.description),
-      icon: BitmapDescriptor.defaultMarkerWithHue(
-        selectedPlace?.id == place.id ? BitmapDescriptor.hueGreen : BitmapDescriptor.hueRed,
-      ),
-      onTap: () => ref.read(mapControllerProvider.notifier).selectPlace(place),
-    )).toSet();
-  }
+  MapRenderController? _mapController;
 
   Future<void> _moveToPlace(MapPlace place) async {
-    await _mapController?.animateCamera(CameraUpdate.newCameraPosition(
-      CameraPosition(target: _toLatLng(place.position), zoom: 16),
-    ));
+    await _mapController?.moveTo(place.position, zoom: 16);
     ref.read(mapControllerProvider.notifier).selectPlace(place);
   }
 
@@ -60,18 +45,19 @@ class _MapScreenState extends ConsumerState<MapScreen> {
   @override
   Widget build(BuildContext context) {
     final mapState = ref.watch(mapControllerProvider);
-    final initialCenter = _toLatLng(defaultMapCenter);
+    final renderer = ref.watch(mapRendererAdapterProvider);
+
     return Scaffold(
       body: Stack(children: [
-        GoogleMap(
-          initialCameraPosition: CameraPosition(target: initialCenter, zoom: 12.5),
-          mapType: mapState.baseStyle == MapBaseStyle.standard ? MapType.normal : MapType.satellite,
-          markers: _buildMarkers(mapState.places, mapState.selectedPlace),
-          myLocationButtonEnabled: false,
-          zoomControlsEnabled: false,
-          compassEnabled: true,
-          onMapCreated: (controller) => _mapController = controller,
-          onTap: (_) => ref.read(mapControllerProvider.notifier).clearSelection(),
+        renderer.buildMap(
+          initialCenter: defaultMapCenter,
+          initialZoom: 12.5,
+          baseStyle: mapState.baseStyle,
+          places: mapState.places,
+          selectedPlace: mapState.selectedPlace,
+          onPlaceSelected: ref.read(mapControllerProvider.notifier).selectPlace,
+          onBackgroundTap: ref.read(mapControllerProvider.notifier).clearSelection,
+          onReady: (controller) => _mapController = controller,
         ),
         SafeArea(child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
@@ -84,11 +70,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
           right: 16,
           bottom: mapState.selectedPlace == null ? 28 : 190,
           child: MapControls(
-            onMyLocation: () => _mapController?.animateCamera(CameraUpdate.newCameraPosition(
-              CameraPosition(target: initialCenter, zoom: 14),
-            )),
-            onZoomIn: () => _mapController?.animateCamera(CameraUpdate.zoomIn()),
-            onZoomOut: () => _mapController?.animateCamera(CameraUpdate.zoomOut()),
+            onMyLocation: () => _mapController?.moveTo(defaultMapCenter, zoom: 14),
+            onZoomIn: () => _mapController?.zoomIn(),
+            onZoomOut: () => _mapController?.zoomOut(),
           ),
         ),
         if (mapState.selectedPlace case final place?)
