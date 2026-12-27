@@ -1,13 +1,15 @@
 # Milah package architecture
 
-Milah is a Dart/Flutter workspace. The root app is the composition root; package dependencies point inward to stable contracts.
+Milah is a Dart/Flutter workspace. The root application is the composition root; package dependencies point inward to stable contracts.
 
-- milah_core: WGS84 models, normalized dataset/tile models, backend and renderer contracts.
-- milah_design_system: shared design tokens and reusable Flutter UI.
-- milah_adapter_idrisi: default Idrisi catalog and tile-catalog backend.
-- milah_adapter_google_maps: Google Maps renderer implementation.
-- milah_adapter_osm: OpenStreetMap raster tile integration via flutter_map.
+- `milah_core`: WGS84 models and backend/renderer contracts; no vendor SDKs.
+- `milah_design_system`: shared semantic colors, spacing, radii, Material theme, and reusable controls.
+- `milah_adapter_idrisi`: default Idrisi catalog and tile-catalog backend adapter.
+- `milah_adapter_google_maps`: Google Maps renderer.
+- `milah_adapter_osm`: OpenStreetMap renderer using `flutter_map`.
 
-Keep network protocols in backend adapters and SDK widgets/controllers in renderer adapters. Do not add Google/OSM SDK types to milah_core. Idrisi uses the public Iket gateway and remains the default backend; Google Maps and OSM are optional integrations.
+Backend adapters own service protocols and provider payloads. Renderer adapters own SDK widgets and camera controllers. The app selects renderer and backend independently through Riverpod. Idrisi remains the default backend; Google Maps is the default renderer. Override `mapRendererKindProvider` with `MapRendererKind.openStreetMap` to use OSM.
 
-This is the first extraction phase: the old root lib/ implementation remains temporarily. Next migrate root imports/providers to package exports, move theme/widgets into milah_design_system, then delete duplicate legacy files. OSM currently supplies a tile-layer component, not a full MapRendererAdapter implementation.
+The root `lib/core/theme` and `lib/shared/widgets/app_icon_button.dart` files are compatibility exports only; implementations now live in `milah_design_system`. Keep future shared UI in that package.
+
+OSM's public raster tile URL is suitable for light development use only. Follow the tile service usage policy and configure a suitable hosted or self-hosted provider for production.
