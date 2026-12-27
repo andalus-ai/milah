@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_maps_flutter/google_maps_flutter.dart';
 
+import '../../../core/geo/geo_point.dart';
 import '../../../models/map_place.dart';
 import '../../../providers/map_provider.dart';
 import 'widgets/map_controls.dart';
@@ -11,7 +12,6 @@ import 'widgets/place_preview_card.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
-
   @override
   ConsumerState<MapScreen> createState() => _MapScreenState();
 }
@@ -19,30 +19,24 @@ class MapScreen extends ConsumerStatefulWidget {
 class _MapScreenState extends ConsumerState<MapScreen> {
   GoogleMapController? _mapController;
 
-  static const LatLng _initialPosition = LatLng(-6.2000, 106.8167);
+  static LatLng _toLatLng(GeoPoint point) => LatLng(point.latitude, point.longitude);
 
   Set<Marker> _buildMarkers(List<MapPlace> places, MapPlace? selectedPlace) {
-    return places.map((place) {
-      return Marker(
-        markerId: MarkerId(place.id),
-        position: place.position,
-        infoWindow: InfoWindow(title: place.name, snippet: place.description),
-        icon: BitmapDescriptor.defaultMarkerWithHue(
-          selectedPlace?.id == place.id
-              ? BitmapDescriptor.hueGreen
-              : BitmapDescriptor.hueRed,
-        ),
-        onTap: () => ref.read(mapControllerProvider.notifier).selectPlace(place),
-      );
-    }).toSet();
+    return places.map((place) => Marker(
+      markerId: MarkerId(place.id),
+      position: _toLatLng(place.position),
+      infoWindow: InfoWindow(title: place.name, snippet: place.description),
+      icon: BitmapDescriptor.defaultMarkerWithHue(
+        selectedPlace?.id == place.id ? BitmapDescriptor.hueGreen : BitmapDescriptor.hueRed,
+      ),
+      onTap: () => ref.read(mapControllerProvider.notifier).selectPlace(place),
+    )).toSet();
   }
 
   Future<void> _moveToPlace(MapPlace place) async {
-    await _mapController?.animateCamera(
-      CameraUpdate.newCameraPosition(
-        CameraPosition(target: place.position, zoom: 16),
-      ),
-    );
+    await _mapController?.animateCamera(CameraUpdate.newCameraPosition(
+      CameraPosition(target: _toLatLng(place.position), zoom: 16),
+    ));
     ref.read(mapControllerProvider.notifier).selectPlace(place);
   }
 
@@ -57,74 +51,51 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         onPlaceSelected: (place) => Navigator.of(context).pop(place),
       ),
     );
-
-    if (place != null && mounted) {
-      await _moveToPlace(place);
-    }
+    if (place != null && mounted) await _moveToPlace(place);
   }
 
   @override
   Widget build(BuildContext context) {
     final mapState = ref.watch(mapControllerProvider);
+    final initialCenter = _toLatLng(defaultMapCenter);
 
     return Scaffold(
-      body: Stack(
-        children: [
-          GoogleMap(
-            initialCameraPosition: const CameraPosition(
-              target: _initialPosition,
-              zoom: 12.5,
-            ),
-            mapType: mapState.mapType,
-            markers: _buildMarkers(mapState.places, mapState.selectedPlace),
-            myLocationButtonEnabled: false,
-            zoomControlsEnabled: false,
-            compassEnabled: true,
-            onMapCreated: (controller) => _mapController = controller,
-            onTap: (_) =>
-                ref.read(mapControllerProvider.notifier).clearSelection(),
+      body: Stack(children: [
+        GoogleMap(
+          initialCameraPosition: CameraPosition(target: initialCenter, zoom: 12.5),
+          mapType: mapState.baseStyle == MapBaseStyle.standard ? MapType.normal : MapType.satellite,
+          markers: _buildMarkers(mapState.places, mapState.selectedPlace),
+          myLocationButtonEnabled: false,
+          zoomControlsEnabled: false,
+          compassEnabled: true,
+          onMapCreated: (controller) => _mapController = controller,
+          onTap: (_) => ref.read(mapControllerProvider.notifier).clearSelection(),
+        ),
+        SafeArea(child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+          child: MapSearchBar(
+            onTap: () => _showPlacesSheet(mapState.places),
+            onLayersTap: () => ref.read(mapControllerProvider.notifier).toggleBaseStyle(),
           ),
-          SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
-              child: MapSearchBar(
-                onTap: () => _showPlacesSheet(mapState.places),
-                onLayersTap: () =>
-                    ref.read(mapControllerProvider.notifier).toggleMapType(),
-              ),
-            ),
+        )),
+        Positioned(
+          right: 16,
+          bottom: mapState.selectedPlace == null ? 28 : 190,
+          child: MapControls(
+            onMyLocation: () => _mapController?.animateCamera(CameraUpdate.newCameraPosition(
+              CameraPosition(target: initialCenter, zoom: 14),
+            )),
+            onZoomIn: () => _mapController?.animateCamera(CameraUpdate.zoomIn()),
+            onZoomOut: () => _mapController?.animateCamera(CameraUpdate.zoomOut()),
           ),
-          Positioned(
-            right: 16,
-            bottom: mapState.selectedPlace == null ? 28 : 190,
-            child: MapControls(
-              onMyLocation: () => _mapController?.animateCamera(
-                CameraUpdate.newCameraPosition(
-                  const CameraPosition(target: _initialPosition, zoom: 14),
-                ),
-              ),
-              onZoomIn: () => _mapController?.animateCamera(
-                CameraUpdate.zoomIn(),
-              ),
-              onZoomOut: () => _mapController?.animateCamera(
-                CameraUpdate.zoomOut(),
-              ),
-            ),
-          ),
-          if (mapState.selectedPlace case final place?)
-            Positioned(
-              left: 16,
-              right: 16,
-              bottom: 20,
-              child: PlacePreviewCard(
-                place: place,
-                onClose: () =>
-                    ref.read(mapControllerProvider.notifier).clearSelection(),
-                onDirections: () => _moveToPlace(place),
-              ),
-            ),
-        ],
-      ),
+        ),
+        if (mapState.selectedPlace case final place?)
+          Positioned(left: 16, right: 16, bottom: 20, child: PlacePreviewCard(
+            place: place,
+            onClose: () => ref.read(mapControllerProvider.notifier).clearSelection(),
+            onDirections: () => _moveToPlace(place),
+          )),
+      ]),
     );
   }
 }
