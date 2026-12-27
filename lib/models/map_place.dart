@@ -1,6 +1,6 @@
-import 'package:google_maps_flutter/google_maps_flutter.dart';
+import '../core/geo/geo_point.dart';
 
-/// A regular Dart model representing a place displayed on the map.
+/// Provider-neutral place model. It deliberately contains no map SDK types.
 class MapPlace {
   const MapPlace({
     required this.id,
@@ -13,6 +13,6 @@ class MapPlace {
   final String id;
   final String name;
   final String description;
-  final LatLng position;
+  final GeoPoint position;
   final String category;
 }
