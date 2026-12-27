@@ -8,6 +8,7 @@ dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.6.1
+  google_maps_flutter: ^2.10.0
   http: ^1.2.2
   milah_core:
     path: packages/milah_core
