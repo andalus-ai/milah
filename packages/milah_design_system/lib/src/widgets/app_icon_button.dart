@@ -1,0 +1,3 @@
+import 'package:flutter/material.dart';
+import '../tokens/app_colors.dart';import '../tokens/app_radii.dart';
+class AppIconButton extends StatelessWidget { const AppIconButton({super.key,required this.icon,required this.onPressed,this.tooltip,this.backgroundColor=AppColors.surface}); final IconData icon;final VoidCallback onPressed;final String? tooltip;final Color backgroundColor; @override Widget build(BuildContext context)=>Material(color:backgroundColor,elevation:3,shadowColor:Colors.black.withValues(alpha:.12),borderRadius:BorderRadius.circular(AppRadii.pill),child:IconButton(tooltip:tooltip,onPressed:onPressed,icon:Icon(icon))); }
