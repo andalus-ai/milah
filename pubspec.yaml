@@ -2,21 +2,27 @@ name: milah
 description: Provider-neutral Flutter mapping client with Idrisi as the default backend.
 publish_to: 'none'
 version: 1.0.0+1
-
 environment:
   sdk: '>=3.3.0 <4.0.0'
-
 dependencies:
   flutter:
     sdk: flutter
   flutter_riverpod: ^2.6.1
   google_maps_flutter: ^2.10.0
   http: ^1.2.2
-
+  milah_core:
+    path: packages/milah_core
+  milah_design_system:
+    path: packages/milah_design_system
+  milah_adapter_idrisi:
+    path: packages/milah_adapter_idrisi
+  milah_adapter_google_maps:
+    path: packages/milah_adapter_google_maps
+  milah_adapter_osm:
+    path: packages/milah_adapter_osm
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^5.0.0
-
 flutter:
   uses-material-design: true

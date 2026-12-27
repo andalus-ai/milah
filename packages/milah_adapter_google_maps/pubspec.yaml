@@ -1,0 +1,13 @@
+name: milah_adapter_google_maps
+description: Google Maps Flutter renderer for Milah.
+version: 0.1.0
+publish_to: none
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+  flutter: '>=3.19.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  milah_core:
+    path: ../milah_core
+  google_maps_flutter: ^2.10.0

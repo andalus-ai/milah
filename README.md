@@ -1,26 +1,9 @@
 # Milah
 
-Milah is a provider-neutral Flutter mapping client built with Flutter and
-flutter_riverpod. Idrisi is the default map data backend; renderer SDKs and
-third-party map services are replaceable adapters.
+Provider-neutral Flutter mapping client built as a package workspace. Idrisi is the default map-data backend; renderer SDKs and third-party services are replaceable adapters.
 
-## Architecture
+Packages live under packages/: milah_core (models/contracts), milah_design_system (tokens/components), milah_adapter_idrisi (Idrisi API), milah_adapter_google_maps (Google renderer), and milah_adapter_osm (OSM flutter_map tiles).
 
-- Plain Dart domain models use WGS84 coordinates and contain no map SDK types.
-- MapBackendAdapter isolates service endpoints and provider-specific payloads.
-- IdrisiMapAdapter is the default backend and consumes Idrisi catalog contracts.
-- Riverpod providers make the backend replaceable at the composition boundary.
-- Map rendering is a separate presentation concern. Google Maps is currently
-  the included renderer; MapLibre/flutter_map can be added without changing
-  domain models or service adapters.
+The root app is the composition root. Keep provider-specific network payloads inside backend adapters and SDK-specific widgets/controllers inside renderer adapters. Domain models in milah_core must remain vendor-neutral.
 
-See docs/MAP_BACKEND_ADAPTERS.md for the adapter contract and configuration.
-
-## Configure Idrisi
-
-Use the public Iket gateway URL (not the private Martin service):
-
-    flutter run --dart-define=IDRISI_BASE_URL=https://your-iket-host/api/idrisi
-
-For local emulators, configure the host address reachable from that device.
-See docs/GOOGLE_MAPS_SETUP.md only if using the Google Maps renderer.
+See docs/PACKAGES.md and docs/MAP_BACKEND_ADAPTERS.md. Configure Idrisi using the public Iket gateway URL, not a private Martin endpoint.
