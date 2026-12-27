@@ -1,9 +1,8 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/geo/geo_point.dart';
+import '../features/map/domain/models/map_base_style.dart';
 import '../models/map_place.dart';
-
-enum MapBaseStyle { standard, satellite }
 
 /// Immutable, renderer-independent map interaction state.
 class MapViewState {
@@ -60,5 +59,5 @@ final mapControllerProvider = StateNotifierProvider<MapController, MapViewState>
   return MapController();
 });
 
-/// Neutral sample coordinate for initial camera placement in the renderer.
+/// Default camera center used by the current demo view.
 const defaultMapCenter = GeoPoint(latitude: -6.2, longitude: 106.8167);
