@@ -23,11 +23,15 @@ Configure the public Iket gateway origin with:
 
     flutter run --dart-define=IDRISI_BASE_URL=https://your-iket-host/api/idrisi
 
+The configured URL is the public API prefix. Iket maps
+/api/idrisi/v1 to the private Idrisi API and /api/idrisi/tiles to Martin.
+Never point a client at a private Martin or PostGIS listener.
+
 For local development, point it at a local API only when reachable from the
 device. Android emulators commonly use http://10.0.2.2:8080; iOS simulators can
 usually use http://127.0.0.1:8080.
 
-The adapter currently implements only endpoints present in Idrisi's API:
+The Idrisi adapter currently implements only endpoints present in Idrisi:
 - GET /v1/catalog/datasets?limit=&offset=
 - GET /v1/catalog/datasets/{dataset_slug}/tile-catalog
 
@@ -39,26 +43,34 @@ or connect to Martin directly.
 
 Implement MapBackendAdapter, normalize its responses into Milah's plain Dart
 domain models, and override mapBackendAdapterProvider in ProviderScope or a
-feature scope. Examples:
-- Google Places adapter using the Google Places API and an appropriately
-  restricted key;
-- OpenStreetMap adapter using a self-hosted Nominatim/Pelias endpoint or another
-  compliant OSM service;
+feature scope. Examples include:
+- Google Places or another Google Maps Platform service adapter;
+- an OpenStreetMap adapter using a self-hosted Nominatim/Pelias endpoint or
+  another compliant OSM service;
 - an organization-specific geospatial API.
 
 Provider-specific JSON, authentication headers, SDK classes, and URL conventions
-stay inside the adapter. Do not add provider identifiers to MapPlace, GeoPoint,
-or other domain entities unless they are genuine domain metadata.
+stay inside the adapter. Keep provider-specific credentials out of source
+control. Do not add provider identifiers to MapPlace, GeoPoint, or other domain
+entities unless they are genuine domain metadata.
 
-## Renderer independence
+## Renderer adapters
 
-The current Google Maps Flutter widget is a presentation renderer only. Keep
-LatLng, GoogleMapController, markers, and camera APIs in presentation code.
-Domain models use GeoPoint (WGS84) and regular Dart classes.
+MapScreen depends only on MapRendererAdapter and MapRenderController. The
+included GoogleMapsRendererAdapter is the current default renderer and is
+registered through mapRendererAdapterProvider.
 
-A separate renderer adapter can implement a normalized viewport, marker,
-camera, and layer contract for MapLibre or flutter_map. Do not couple the
-backend adapter to the renderer choice.
+To add MapLibre or flutter_map/OpenStreetMap rendering:
+1. Implement MapRendererAdapter and MapRenderController using that SDK.
+2. Convert normalized GeoPoint and MapPlace values inside the renderer only.
+3. Override mapRendererAdapterProvider at the application composition root.
+4. Leave MapBackendAdapter and the domain models unchanged.
+
+This makes backend and renderer choices independent. For example:
+- Idrisi backend + MapLibre renderer (recommended path for Idrisi MVT tiles);
+- Idrisi backend + Google Maps renderer (Google basemap with Idrisi catalog);
+- OSM/Nominatim backend + flutter_map renderer;
+- another backend + another renderer.
 
 ## Current Idrisi capability boundary
 
@@ -67,3 +79,8 @@ places, geocoding, routing, and feature-query APIs are described as planned in
 Idrisi's API contract, not yet implemented. Milah must show unavailable states
 for those capabilities rather than silently substituting demo or third-party
 data.
+
+The tile catalog UI currently displays published layer metadata and approved
+tile URLs. The current Google renderer does not draw Idrisi MVT layers; a
+MapLibre renderer adapter is the next renderer implementation needed to display
+those vector tiles directly.
