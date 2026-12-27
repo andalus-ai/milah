@@ -41,6 +41,7 @@ jobs:
           - packages/milah_adapter_idrisi
           - packages/milah_adapter_google_maps
           - packages/milah_adapter_osm
+          - packages/milah_adapter_nominatim
     steps:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
@@ -53,3 +54,7 @@ jobs:
       - name: Analyze package in isolation
         working-directory: ${{ matrix.package }}
         run: flutter analyze
+      - name: Run package tests
+        if: matrix.package == 'packages/milah_adapter_nominatim'
+        working-directory: ${{ matrix.package }}
+        run: dart test

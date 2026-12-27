@@ -1,0 +1,15 @@
+name: milah_adapter_nominatim
+description: OpenStreetMap Nominatim geocoding adapter for Milah.
+version: 0.1.0
+publish_to: none
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  milah_core:
+    path: ../milah_core
+  http: ^1.2.2
+
+dev_dependencies:
+  test: ^1.25.8

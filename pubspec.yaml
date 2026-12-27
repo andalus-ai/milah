@@ -20,6 +20,8 @@ dependencies:
     path: packages/milah_adapter_google_maps
   milah_adapter_osm:
     path: packages/milah_adapter_osm
+  milah_adapter_nominatim:
+    path: packages/milah_adapter_nominatim
 dev_dependencies:
   flutter_test:
     sdk: flutter
