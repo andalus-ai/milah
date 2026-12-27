@@ -5,9 +5,11 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 import '../../../core/geo/geo_point.dart';
 import '../../../models/map_place.dart';
 import '../../../providers/map_provider.dart';
+import '../domain/models/map_dataset.dart';
 import 'widgets/map_controls.dart';
+import 'widgets/map_datasets_sheet.dart';
 import 'widgets/map_search_bar.dart';
-import 'widgets/place_list_sheet.dart';
+import 'widgets/map_tile_catalog_sheet.dart';
 import 'widgets/place_preview_card.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
@@ -18,7 +20,6 @@ class MapScreen extends ConsumerStatefulWidget {
 
 class _MapScreenState extends ConsumerState<MapScreen> {
   GoogleMapController? _mapController;
-
   static LatLng _toLatLng(GeoPoint point) => LatLng(point.latitude, point.longitude);
 
   Set<Marker> _buildMarkers(List<MapPlace> places, MapPlace? selectedPlace) {
@@ -40,25 +41,26 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     ref.read(mapControllerProvider.notifier).selectPlace(place);
   }
 
-  Future<void> _showPlacesSheet(List<MapPlace> places) async {
-    final place = await showModalBottomSheet<MapPlace>(
+  Future<void> _showDatasets() async {
+    final dataset = await showModalBottomSheet<MapDataset>(
       context: context,
       showDragHandle: true,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
-      builder: (context) => PlaceListSheet(
-        places: places,
-        onPlaceSelected: (place) => Navigator.of(context).pop(place),
-      ),
+      builder: (_) => const MapDatasetsSheet(),
     );
-    if (place != null && mounted) await _moveToPlace(place);
+    if (dataset == null || !mounted) return;
+    await showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (_) => MapTileCatalogSheet(dataset: dataset),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final mapState = ref.watch(mapControllerProvider);
     final initialCenter = _toLatLng(defaultMapCenter);
-
     return Scaffold(
       body: Stack(children: [
         GoogleMap(
@@ -74,7 +76,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
         SafeArea(child: Padding(
           padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
           child: MapSearchBar(
-            onTap: () => _showPlacesSheet(mapState.places),
+            onTap: _showDatasets,
             onLayersTap: () => ref.read(mapControllerProvider.notifier).toggleBaseStyle(),
           ),
         )),
