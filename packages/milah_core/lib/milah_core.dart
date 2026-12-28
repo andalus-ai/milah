@@ -5,3 +5,5 @@ export 'src/map_base_style.dart';
 export 'src/map_backend_adapter.dart';
 export 'src/map_renderer_adapter.dart';
 export 'src/map_place.dart';
+export 'src/geocoding_result.dart';
+export 'src/geocoding_adapter.dart';
