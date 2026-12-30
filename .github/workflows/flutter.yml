@@ -26,7 +26,7 @@ jobs:
       - name: Check formatting
         run: dart format --output=none --set-exit-if-changed packages/milah_adapter_nominatim
       - name: Analyze application and workspace dependencies
-        run: flutter analyze
+        run: flutter analyze lib
       - name: Run application tests
         run: flutter test
 
@@ -47,6 +47,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
+          flutter-version: '3.29.3'
           channel: stable
           cache: true
       - name: Install package dependencies

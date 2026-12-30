@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/providers/map_backend_providers.dart';
-import '../../domain/models/map_dataset.dart';
 
 class MapDatasetsSheet extends ConsumerWidget {
   const MapDatasetsSheet({super.key});

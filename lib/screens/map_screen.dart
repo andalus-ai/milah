@@ -4,6 +4,7 @@ import 'package:google_maps_flutter/google_maps_flutter.dart';
 
 import '../models/map_place.dart';
 import '../providers/map_provider.dart';
+import 'package:milah_core/milah_core.dart';
 
 class MapScreen extends ConsumerStatefulWidget {
   const MapScreen({super.key});
@@ -20,7 +21,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
     return places.map((place) {
       return Marker(
         markerId: MarkerId(place.id),
-        position: place.position,
+        position: LatLng(place.position.latitude, place.position.longitude),
         infoWindow: InfoWindow(title: place.name, snippet: place.description),
         icon: BitmapDescriptor.defaultMarkerWithHue(
           selectedPlace?.id == place.id
@@ -53,7 +54,9 @@ class _MapScreenState extends ConsumerState<MapScreen> {
               target: _initialPosition,
               zoom: 12.5,
             ),
-            mapType: mapState.mapType,
+            mapType: mapState.baseStyle == MapBaseStyle.satellite
+                ? MapType.satellite
+                : MapType.normal,
             markers: _buildMarkers(mapState.places, mapState.selectedPlace),
             myLocationButtonEnabled: false,
             zoomControlsEnabled: false,
@@ -78,7 +81,7 @@ class _MapScreenState extends ConsumerState<MapScreen> {
                       icon: const Icon(Icons.layers_outlined),
                       onPressed: () => ref
                           .read(mapControllerProvider.notifier)
-                          .toggleMapType(),
+                          .toggleBaseStyle(),
                     ),
                     border: InputBorder.none,
                     contentPadding: const EdgeInsets.symmetric(vertical: 16),
