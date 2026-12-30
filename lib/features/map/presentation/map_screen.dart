@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:milah_core/milah_core.dart';
+import 'package:milah_core/milah_core.dart' hide MapDataset;
 import '../../../providers/map_provider.dart';
 import '../domain/models/map_dataset.dart';
 import 'renderers/map_renderer_provider.dart';
